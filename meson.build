@@ -23,19 +23,21 @@ endif
 
 configure_file(output: 'config.h',  configuration: conf_data)
 
+sources = files(
+  'main.c',
+  'xml.c',
+  'environment.c',
+  'theme.c',
+  'keyboard-layouts.c',
+  'stack-appearance.c',
+  'stack-lang.c',
+  'stack-mouse.c',
+  'update.c',
+)
+
 executable(
   meson.project_name(),
-  files(
-    'main.c',
-    'xml.c',
-    'environment.c',
-    'theme.c',
-    'keyboard-layouts.c',
-    'stack-appearance.c',
-    'stack-lang.c',
-    'stack-mouse.c',
-    'update.c',
-  ),
+  sources,
   include_directories: '.',
   dependencies: gtkdeps,
   install : true,
@@ -43,3 +45,4 @@ executable(
 
 subdir('tests')
 subdir('data')
+subdir('rpcc')

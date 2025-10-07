@@ -11,11 +11,17 @@
 void
 stack_lang_init(struct state *state, GtkWidget *stack)
 {
-	GtkWidget *widget;
-
 	GtkWidget *vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
 	gtk_stack_add_named(GTK_STACK(stack), vbox, "lang");
 	gtk_container_child_set(GTK_CONTAINER(stack), vbox, "title", _("Language & Region"), NULL);
+
+	stack_lang_fill_content(state, vbox);
+}
+
+void
+stack_lang_fill_content(struct state *state, GtkWidget *vbox)
+{
+	GtkWidget *widget;
 
 	/* the grid with settings */
 	int row = 0;
@@ -52,4 +58,3 @@ stack_lang_init(struct state *state, GtkWidget *stack)
 	gtk_grid_attach(GTK_GRID(grid), state->widgets.keyboard_layout, 1, row++, 1, 1);
 	keyboard_layouts_finish(keyboard_layouts);
 }
-

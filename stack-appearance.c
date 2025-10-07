@@ -8,11 +8,17 @@
 void
 stack_appearance_init(struct state *state, GtkWidget *stack)
 {
-	GtkWidget *widget;
-
 	GtkWidget *vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
 	gtk_stack_add_named(GTK_STACK(stack), vbox, "appearance");
 	gtk_container_child_set(GTK_CONTAINER(stack), vbox, "title", _("Appearance"), NULL);
+
+	stack_appearance_fill_content(state, vbox);
+}
+
+void
+stack_appearance_fill_content(struct state *state, GtkWidget *vbox)
+{
+	GtkWidget *widget;
 
 	/* the grid with settings */
 	int row = 0;

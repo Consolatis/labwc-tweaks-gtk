@@ -6,6 +6,7 @@
 #include <string.h>
 #include <strings.h>
 #include <sys/stat.h>
+#include "main.h"
 #include "state.h"
 #include "stack-appearance.h"
 #include "stack-lang.h"
@@ -54,15 +55,14 @@ activate(GtkApplication *app, gpointer user_data)
 	gtk_widget_show_all(state->window);
 }
 
-int
-main(int argc, char **argv)
+void
+internal_init(struct state *state)
 {
 #if HAVE_NLS
 	setlocale(LC_ALL, "");
 	bindtextdomain(GETTEXT_PACKAGE, LOCALEDIR);
 	textdomain(GETTEXT_PACKAGE);
 #endif
-	struct state state = { 0 };
 
 	/* read/create config file */
 	char filename[4096];
@@ -72,7 +72,22 @@ main(int argc, char **argv)
 	xml_setup_nodes();
 
 	/* connect to gsettings */
-	state.settings = g_settings_new("org.gnome.desktop.interface");
+	state->settings = g_settings_new("org.gnome.desktop.interface");
+}
+
+void
+internal_clean_up(void)
+{
+	/* clean up */
+	xml_finish();
+	pango_cairo_font_map_set_default(NULL);
+}
+
+int
+main(int argc, char **argv)
+{
+	struct state state = { 0 };
+	internal_init(&state);
 
 	/* start ui */
 	GtkApplication *app;
@@ -82,9 +97,7 @@ main(int argc, char **argv)
 	status = g_application_run(G_APPLICATION(app), argc, argv);
 	g_object_unref(app);
 
-	/* clean up */
-	xml_finish();
-	pango_cairo_font_map_set_default(NULL);
+	internal_clean_up();
 
 	return status;
 }

@@ -12,22 +12,28 @@ static GtkWidget *root_appearance = NULL;
 static GtkWidget *root_mouse = NULL;
 static GtkWidget *root_language = NULL;
 
+typedef void (*init_func_t)(struct state *state, GtkWidget *parent);
+
+static GtkWidget *
+init_tab(init_func_t init_func)
+{
+	GtkWidget *parent = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
+	init_func(&state, parent);
+	GtkWidget *btn = gtk_button_new_with_label(_("Apply"));
+	g_signal_connect(btn, "clicked", G_CALLBACK(update), &state);
+	gtk_box_pack_start(GTK_BOX(parent), btn, FALSE, TRUE, 5);
+	gtk_widget_show_all(parent);
+	return parent;
+}
+
 void
 init_plugin(void)
 {
 	internal_init(&state);
 
-	root_appearance = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
-	stack_appearance_fill_content(&state, root_appearance);
-	gtk_widget_show_all(root_appearance);
-
-	root_mouse = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
-	stack_mouse_fill_content(&state, root_mouse);
-	gtk_widget_show_all(root_mouse);
-
-	root_language = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
-	stack_lang_fill_content(&state, root_language);
-	gtk_widget_show_all(root_language);
+	root_appearance = init_tab(stack_appearance_fill_content);
+	root_mouse = init_tab(stack_mouse_fill_content);
+	root_language = init_tab(stack_lang_fill_content);
 }
 
 int
